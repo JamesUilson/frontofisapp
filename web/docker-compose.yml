@@ -1,0 +1,118 @@
+# ============================================================
+#  Yoshlar Front-Ofislari — ishlab chiqarish uchun to'liq stek
+#  Ishga tushirish:  docker compose up -d --build
+# ============================================================
+
+services:
+  # -------------------- Ma'lumotlar bazasi --------------------
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    # 4 GB RAM li server uchun mo'ljallangan sozlamalar
+    command: >
+      postgres
+      -c max_connections=60
+      -c shared_buffers=256MB
+      -c effective_cache_size=768MB
+      -c work_mem=8MB
+      -c maintenance_work_mem=64MB
+      -c wal_compression=on
+    logging: &default_logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-frontofis}
+      POSTGRES_USER: ${POSTGRES_USER:-frontofis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env faylida ko'rsatilishi shart}
+      TZ: Asia/Tashkent
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-frontofis} -d ${POSTGRES_DB:-frontofis}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Baza tashqi dunyoga ochilmaydi — faqat ichki tarmoqda
+    expose:
+      - "5432"
+
+  # -------------------------- API ----------------------------
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-frontofis}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-frontofis}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY .env faylida ko'rsatilishi shart}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://example.uz}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-120}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-14}
+      DEBUG: "false"
+      TZ: Asia/Tashkent
+      # Telegram WebApp orqali kirish uchun
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      DOMAIN: ${DOMAIN:-}
+      # Bot bilan ichki API (guvohnoma va sertifikat rasmi) uchun kalit
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-}
+      # Murojaat xabarnomalari uchun pochta (bo'sh bo'lsa xat yuborilmaydi)
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-Yoshlar front-ofislari}
+      SMTP_TLS: ${SMTP_TLS:-true}
+      # Chat fayllari papkasi (volume bilan saqlanadi)
+      CHAT_FILES_DIR: /app/chat_files
+      # Worker soni: RAM 4 GB bo'lsa 3, 8 GB+ bo'lsa 4-6 qilish mumkin
+      WORKERS: ${WORKERS:-3}
+    logging: *default_logging
+    volumes:
+      # Yuklangan fayllar serverning diskida saqlanadi — konteyner o'chsa ham qoladi
+      - ./data/uploads:/app/static/uploads
+      # Chat fayllari — ochiq /static ostida emas, faqat suhbat a'zolariga beriladi
+      - ./data/chat_files:/app/chat_files
+    expose:
+      - "8000"
+
+  # ------------------- Sayt va teskari proksi -------------------
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./data/certbot/conf:/etc/letsencrypt:ro
+      - ./data/certbot/www:/var/www/certbot:ro
+    environment:
+      TZ: Asia/Tashkent
+    logging: *default_logging
+
+  # --------------------- SSL sertifikati ---------------------
+  certbot:
+    image: certbot/certbot:latest
+    restart: unless-stopped
+    volumes:
+      - ./data/certbot/conf:/etc/letsencrypt
+      - ./data/certbot/www:/var/www/certbot
+    logging: *default_logging
+    # Har 12 soatda sertifikatni yangilashga urinadi
+    entrypoint: >
+      sh -c "trap exit TERM;
+      while :; do certbot renew --webroot -w /var/www/certbot --quiet;
+      sleep 12h & wait $${!}; done"
+
+volumes:
+  postgres_data:

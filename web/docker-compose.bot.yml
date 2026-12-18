@@ -1,0 +1,42 @@
+# ============================================================
+#  Telegram bot — sayt bilan bitta PostgreSQL bazasidan ishlaydi
+#
+#  Ishga tushirish (asosiy fayl bilan birga):
+#      docker compose -f docker-compose.yml -f docker-compose.bot.yml up -d
+#
+#  Bot kodi qo'shni papkada turadi:  ~/frontofis-bot
+# ============================================================
+
+services:
+  bot:
+    build:
+      context: ../frontofis-bot
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    # Serverda IPv6 marshruti yo'q — konteynerda ham o'chirib qo'yamiz,
+    # aks holda Telegram AAAA manzili tanlanib «Network is unreachable» chiqadi
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=1
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    environment:
+      # Botning barcha jadvallari «bot» sxemasida — sayt jadvallariga tegmaydi
+      BOT_DATABASE_URL: postgresql://${POSTGRES_USER:-frontofis}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-frontofis}
+      # Menyudagi «Sayt» tugmasi (bo'sh bo'lsa tugma chiqmaydi)
+      WEBAPP_URL: ${WEBAPP_URL:-}
+      # Guvohnoma va sertifikat saytda chiziladi — bot tayyor rasmni oladi
+      SITE_API_URL: ${SITE_API_URL:-http://backend:8000/api/v1}
+      SITE_URL: ${SITE_URL:-https://frontofis.uz}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-}
+      TZ: Asia/Tashkent
+    volumes:
+      # Guvohnoma shablonlari va yuklangan fayllar sayt bilan umumiy
+      - ./data/uploads:/app/uploads
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

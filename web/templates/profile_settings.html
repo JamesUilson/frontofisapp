@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Sozlamalari - Yoshlar Front-Ofislari</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dark.css') }}" id="dark-style" disabled>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <style>
+        .profile-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light-color);
+        }
+        
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .profile-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .btn-save {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+        
+        .btn-save:hover {
+            background: var(--secondary-color);
+        }
+        
+        .password-section {
+            background: #f8fafc;
+            border-left: 4px solid var(--primary-color);
+            padding: 1rem 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .danger-zone {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .danger-zone h3 {
+            color: #dc2626;
+            margin-bottom: 1rem;
+        }
+        
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+        }
+        
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button id="themeToggle" class="theme-btn">
+        <i class="fas fa-moon"></i>
+    </button>
+    <div class="profile-container">
+        <!-- Sarlavha -->
+        <div class="profile-header">
+            <div class="profile-avatar" id="avatarDisplay">
+                <!-- JavaScript bilan to'ldiriladi -->
+            </div>
+            <div>
+                <h1>Profil Sozlamalari</h1>
+                <p>Shaxsiy ma'lumotlaringizni boshqaring</p>
+            </div>
+        </div>
+        
+        <!-- Asosiy profil ma'lumotlari -->
+        <div class="profile-card">
+            <h2><i class="fas fa-user-cog"></i> Asosiy ma'lumotlar</h2>
+            
+            <form id="profileForm">
+                <div class="form-group">
+                    <label for="full_name"><i class="fas fa-user"></i> To'liq ism</label>
+                    <input type="text" id="full_name" name="full_name" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="district"><i class="fas fa-map-marker-alt"></i> Hudud</label>
+                    <select id="district" name="district" class="form-control" required>
+                        <option value="">Hududni tanlang</option>
+                        {% for code, name in regions.items() %}
+                        <option value="{{ code }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="age"><i class="fas fa-birthday-cake"></i> Yosh</label>
+                    <input type="number" id="age" name="age" class="form-control" min="18" max="100" required>
+                </div>
+                
+                <button type="submit" class="btn-save">
+                    <i class="fas fa-save"></i> Saqlash
+                </button>
+            </form>
+        </div>
+        
+        <!-- Parolni o'zgartirish -->
+        <div class="profile-card">
+            <h2><i class="fas fa-lock"></i> Xavfsizlik</h2>
+            
+            <form id="passwordForm">
+                <div class="password-section">
+                    <div class="form-group">
+                        <label for="current_password">Joriy parol</label>
+                        <input type="password" id="current_password" name="current_password" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="new_password">Yangi parol</label>
+                        <input type="password" id="new_password" name="new_password" class="form-control" 
+                               minlength="6" placeholder="Kamida 6 ta belgi">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirm_password">Yangi parolni tasdiqlang</label>
+                        <input type="password" id="confirm_password" name="confirm_password" class="form-control">
+                    </div>
+                    
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-key"></i> Parolni yangilash
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Xavfli sozlamalar (account o'chirish) -->
+        <div class="danger-zone">
+            <h3><i class="fas fa-exclamation-triangle"></i> Xavfli sozlamalar</h3>
+            <p>Hisobingizni o'chirish ortga qaytarib bo'lmaydi.</p>
+            <button class="btn-danger" onclick="showDeleteConfirmation()">
+                <i class="fas fa-trash"></i> Hisobni o'chirish
+            </button>
+        </div>
+        
+        <!-- Orqaga qaytish -->
+        <div style="margin-top: 2rem;">
+            <a href="/dashboard" style="color: var(--primary-color); text-decoration: none;">
+                <i class="fas fa-arrow-left"></i> Dashboardga qaytish
+            </a>
+        </div>
+    </div>
+    
+    <!-- JavaScript -->
+    <script>
+        // Sahifa yuklanganda profil ma'lumotlarini yuklash
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadProfileData();
+            setupFormListeners();
+        });
+        
+        // Profil ma'lumotlarini yuklash
+        async function loadProfileData() {
+            try {
+                const response = await fetch('/api/user/profile');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const profile = data.profile;
+                    
+                    // Formani to'ldirish
+                    document.getElementById('full_name').value = profile.full_name || '';
+                    document.getElementById('district').value = profile.district || '';
+                    document.getElementById('age').value = profile.age || '';
+                    
+                    // Avatar yaratish
+                    const avatarDisplay = document.getElementById('avatarDisplay');
+                    if (profile.full_name) {
+                        const initials = profile.full_name.split(' ')
+                            .map(n => n[0])
+                            .join('')
+                            .toUpperCase();
+                        avatarDisplay.innerHTML = `<span>${initials}</span>`;
+                    }
+                }
+            } catch (error) {
+                console.error('Profil ma\'lumotlarini yuklashda xatolik:', error);
+                alert('Profil ma\'lumotlarini yuklashda xatolik yuz berdi.');
+            }
+        }
+        
+        // Form listenerlarini o'rnatish
+        function setupFormListeners() {
+            // Profil formasi
+            document.getElementById('profileForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const formData = {
+                    full_name: document.getElementById('full_name').value,
+                    district: document.getElementById('district').value,
+                    age: document.getElementById('age').value
+                };
+                
+                await updateProfile(formData);
+            });
+            
+            // Parol formasi
+            document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const currentPassword = document.getElementById('current_password').value;
+                const newPassword = document.getElementById('new_password').value;
+                const confirmPassword = document.getElementById('confirm_password').value;
+                
+                if (!currentPassword || !newPassword || !confirmPassword) {
+                    alert('Barcha maydonlarni to\'ldiring');
+                    return;
+                }
+                
+                if (newPassword !== confirmPassword) {
+                    alert('Yangi parollar mos kelmadi');
+                    return;
+                }
+                
+                if (newPassword.length < 6) {
+                    alert('Yangi parol kamida 6 ta belgidan iborat bo\'lishi kerak');
+                    return;
+                }
+                
+                const formData = {
+                    current_password: currentPassword,
+                    new_password: newPassword
+                };
+                
+                await updatePassword(formData);
+            });
+        }
+        
+        // Profilni yangilash
+        async function updateProfile(data) {
+            try {
+                const response = await fetch('/api/user/update_profile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Profil muvaffaqiyatli yangilandi!');
+                    // Session ma'lumotlarini yangilash
+                    window.location.reload();
+                } else {
+                    alert('Xatolik: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Profil yangilashda xatolik:', error);
+                alert('Profil yangilashda xatolik yuz berdi.');
+            }
+        }
+        
+        // Parolni yangilash
+        async function updatePassword(data) {
+            try {
+                const response = await fetch('/api/user/reset_password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Parol muvaffaqiyatli yangilandi!');
+                    // Formani tozalash
+                    document.getElementById('current_password').value = '';
+                    document.getElementById('new_password').value = '';
+                    document.getElementById('confirm_password').value = '';
+                } else {
+                    alert('Xatolik: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Parol yangilashda xatolik:', error);
+                alert('Parol yangilashda xatolik yuz berdi.');
+            }
+        }
+        
+        // Hisobni o'chirish tasdiq oynasi
+        function showDeleteConfirmation() {
+            if (confirm('Rostdan ham hisobingizni o\'chirishni xohlaysizmi? Bu amalni ortga qaytarib bo\'lmaydi.')) {
+                deleteAccount();
+            }
+        }
+        
+        // Hisobni o'chirish
+        async function deleteAccount() {
+            try {
+                const response = await fetch('/api/user/delete_account', {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Hisobingiz muvaffaqiyatli o\'chirildi.');
+                    window.location.href = '/';
+                } else {
+                    alert('Xatolik: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Hisob o\'chirishda xatolik:', error);
+                alert('Hisob o\'chirishda xatolik yuz berdi.');
+            }
+        }
+    </script>
+</body>
+</html>

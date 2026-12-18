@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yoshlar Front-Ofislari</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+
+    <style>
+        /* ============ ASOSIY O'ZGARUVCHILAR ============ */
+        :root {
+            --bg-body: #f8fafc;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --card-bg: #ffffff;
+            --accent-color: #3b82f6;
+            --accent-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --border-radius: 24px;
+            --header-bg: rgba(255, 255, 255, 0.95);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.15);
+        }
+
+        .dark-mode {
+            --bg-body: #0f172a;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --card-bg: #1e293b;
+            --accent-color: #60a5fa;
+            --accent-gradient: linear-gradient(135deg, #60a5fa, #a78bfa);
+            --header-bg: rgba(15, 23, 42, 0.95);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+            line-height: 1.6;
+        }
+
+        /* ============ HEADER ============ */
+        header {
+            background: var(--header-bg);
+            backdrop-filter: blur(20px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s;
+        }
+
+        header.scrolled {
+            padding: 0.3rem 0;
+            box-shadow: var(--shadow-md);
+        }
+
+        nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+        }
+
+        .logo img {
+            height: 50px;
+            width: auto;
+            transition: transform 0.3s;
+        }
+
+        .logo:hover img {
+            transform: scale(1.05);
+        }
+
+        .logo-text {
+            line-height: 1.2;
+        }
+
+        .logo-text h1 {
+            font-size: 1.4rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-text p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links li a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 0.6rem 1rem;
+            border-radius: 30px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-links li a:hover {
+            background: var(--accent-gradient);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-links li a.btn-login {
+            background: var(--accent-gradient);
+            color: white;
+            padding: 0.6rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .nav-links li a.btn-login:hover {
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+            transform: translateY(-3px);
+        }
+
+        /* ============ HERO SECTION (SLIDER) ============ */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            margin-top: 70px;
+            overflow: hidden;
+        }
+
+        .hero-slideshow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .hero-slideshow::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(0,0,0,0.4) 0%,
+                rgba(0,0,0,0.5) 50%,
+                rgba(0,0,0,0.7) 100%
+            );
+            z-index: 1;
+        }
+
+        .hero-slideshow img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            animation: slideshow 32s linear infinite;
+            filter: brightness(0.7);
+        }
+
+        .hero-slideshow img:nth-child(1) { animation-delay: 0s; }
+        .hero-slideshow img:nth-child(2) { animation-delay: 8s; }
+        .hero-slideshow img:nth-child(3) { animation-delay: 16s; }
+        .hero-slideshow img:nth-child(4) { animation-delay: 24s; }
+
+        @keyframes slideshow {
+            0% { opacity: 0; transform: scale(1); }
+            4% { opacity: 1; transform: scale(1.05); }
+            25% { opacity: 1; transform: scale(1.1); }
+            29% { opacity: 0; transform: scale(1.05); }
+            100% { opacity: 0; transform: scale(1); }
+        }
+
+        .hero .container {
+            position: relative;
+            z-index: 2;
+            padding: 2rem;
+        }
+
+        .hero .container h1 {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            line-height: 1.2;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero .container p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto 2.5rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            line-height: 1.8;
+            opacity: 0.95;
+            animation: fadeInUp 1s ease-out 0.2s backwards;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            animation: fadeInUp 1s ease-out 0.4s backwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============ BUTTONS ============ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.05rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-outline {
+            border: 2px solid white;
+            color: white;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-outline:hover {
+            background: white;
+            color: var(--accent-color);
+            transform: translateY(-3px);
+        }
+
+        /* ============ STATISTICS BAR ============ */
+        .stats-container {
+            margin-top: -4rem;
+            position: relative;
+            z-index: 10;
+            padding: 0 1rem;
+        }
+
+        .stats-bar {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 2rem;
+            box-shadow: var(--shadow-lg);
+            max-width: 1200px;
+            margin: 0 auto;
+            border: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 3rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+        }
+
+        .stat-item p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* ============ CARDS ============ */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .card, .role-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            text-align: center;
+            transition: all 0.4s;
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card:hover, .role-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--accent-color);
+        }
+
+        .card .card-icon, .role-card .card-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--accent-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 2.2rem;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+            transition: all 0.4s;
+        }
+
+        .card:hover .card-icon,
+        .role-card:hover .card-icon {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Dark mode uchun icon */
+        .dark-mode .card .card-icon,
+        .dark-mode .role-card .card-icon {
+            background: var(--accent-gradient);
+            box-shadow: 0 10px 30px rgba(96, 165, 250, 0.4);
+        }
+
+        .dark-mode .card:hover .card-icon,
+        .dark-mode .role-card:hover .card-icon {
+            box-shadow: 0 15px 40px rgba(96, 165, 250, 0.6);
+        }
+
+        .card h3, .role-card h3 {
+            color: var(--text-primary);
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .card p, .role-card p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1.05rem;
+        }
+
+        /* ============ NEWS SECTION ============ */
+        .news-section {
+            background: var(--bg-body);
+            padding: 5rem 0;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 2.5rem;
+            margin: 2rem 0;
+        }
+
+        .news-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            transition: all 0.4s;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .news-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .news-image {
+            height: 240px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .news-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s;
+        }
+
+        .news-card:hover .news-image img {
+            transform: scale(1.15);
+        }
+
+        .news-content {
+            padding: 2rem;
+        }
+
+        .news-date {
+            color: var(--accent-color);
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .news-title {
+            color: var(--text-primary);
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .news-excerpt {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+        }
+
+        .read-more {
+            color: var(--accent-color);
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .read-more:hover {
+            gap: 1rem;
+        }
+
+        /* ============ GALLERY - YANGI VERSIYA ============ */
+        .horizontal-gallery {
+            padding: 5rem 0;
+            overflow: hidden;
+            background: var(--bg-body);
+        }
+
+        .gallery-wrapper {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            padding: 1rem 0;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .gallery-wrapper:active {
+            cursor: grabbing;
+        }
+
+        .gallery-track {
+            display: flex;
+            gap: 2rem;
+            transition: transform 0.3s ease-out;
+            will-change: transform;
+        }
+
+        .gallery-track .gallery-item {
+            flex: 0 0 360px;
+            height: 260px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            transition: all 0.4s;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            position: relative;
+        }
+
+        .gallery-track .gallery-item:hover {
+            transform: scale(1.08);
+            box-shadow: var(--shadow-lg);
+            z-index: 10;
+        }
+
+        .gallery-track .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* ============ YEAR PLAN ============ */
+        .year-plan {
+            padding: 5rem 0;
+            background: var(--bg-body);
+        }
+
+        .plan-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .plan-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            position: relative;
+            transition: all 0.4s;
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .plan-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--accent-color);
+        }
+
+        .plan-month {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--accent-color);
+            opacity: 0.1;
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+        }
+
+        .plan-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--accent-gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            color: white;
+            font-size: 2rem;
+            transition: all 0.4s;
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .plan-card:hover .plan-icon {
+            transform: rotate(10deg) scale(1.15);
+            border-radius: 50%;
+            box-shadow: 0 12px 30px rgba(59, 130, 246, 0.5);
+        }
+
+        .plan-content h3 {
+            color: var(--text-primary);
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .plan-content p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .plan-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: var(--accent-gradient);
+            color: white;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        /* ============ VIEW MORE BUTTON ============ */
+        .view-more-btn {
+            text-align: center;
+            margin: 3rem 0 1rem;
+        }
+
+        .btn-view-more {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            background: transparent;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-view-more:hover {
+            background: var(--accent-gradient);
+            color: white;
+            gap: 1.5rem;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        /* ============ CONTACT SECTION ============ */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .contact-item {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            text-align: center;
+            transition: all 0.4s;
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .contact-item:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .contact-item i {
+            font-size: 3rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        /* Dark mode uchun icon */
+        .dark-mode .contact-item i {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .contact-item h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.8rem;
+            font-weight: 700;
+        }
+
+        .contact-item a, .contact-item p {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .contact-item a:hover {
+            color: var(--accent-color);
+        }
+
+        /* ============ CONTAINER ============ */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section {
+            padding: 5rem 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* ============ FOOTER ============ */
+        .main-footer {
+            background: var(--card-bg);
+            padding: 3rem 0;
+            text-align: center;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(59, 130, 246, 0.1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .footer-content p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .license-text {
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            opacity: 0.8;
+        }
+
+        /* ============ THEME TOGGLE ============ */
+        .theme-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            z-index: 999;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.15) rotate(10deg);
+            box-shadow: 0 12px 35px rgba(59, 130, 246, 0.6);
+        }
+
+        /* ============ HAMBURGER MENU ============ */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 12px;
+            color: var(--text-primary);
+            position: relative;
+            z-index: 1001;
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .hamburger:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .hamburger span {
+            display: block;
+            width: 30px;
+            height: 3px;
+            background: var(--text-primary);
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        /* Dark mode uchun */
+        .dark-mode .hamburger span {
+            background: var(--text-primary);
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 7px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+            transform: translateX(-10px);
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 1024px) {
+            .hero .container h1 {
+                font-size: 2.8rem;
+            }
+
+            .plan-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex !important;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 70px);
+                background: var(--header-bg);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                justify-content: flex-start;
+                padding: 2rem;
+                transition: left 0.3s ease;
+                gap: 1rem;
+                box-shadow: var(--shadow-lg);
+                z-index: 999;
+            }
+            
+            .nav-links.active {
+                left: 0;
+            }
+
+            .nav-links li {
+                width: 100%;
+            }
+
+            .nav-links li a {
+                display: block;
+                text-align: center;
+                padding: 1rem;
+                font-size: 1.1rem;
+            }
+
+            .hero .container h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero .container p {
+                font-size: 1.1rem;
+            }
+
+            .hero-btns {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 1.5rem;
+                padding: 2rem;
+            }
+
+            .cards-grid,
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .plan-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-header h2 {
+                font-size: 2.2rem;
+            }
+
+            .gallery-track .gallery-item {
+                flex: 0 0 300px;
+                height: 220px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav {
+                padding: 0.8rem 1rem;
+            }
+
+            .logo img {
+                height: 40px;
+            }
+
+            .logo-text h1 {
+                font-size: 1.1rem;
+            }
+
+            .logo-text p {
+                font-size: 0.7rem;
+            }
+
+            .hero .container h1 {
+                font-size: 1.8rem;
+            }
+
+            .hero .container p {
+                font-size: 1rem;
+            }
+
+            .section-header h2 {
+                font-size: 1.8rem;
+            }
+
+            .theme-toggle {
+                bottom: 1.5rem;
+                right: 1.5rem;
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+
+            .gallery-track .gallery-item {
+                flex: 0 0 260px;
+                height: 190px;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- Header -->
+    <header>
+        <nav>
+            <a href="#" class="logo">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Anti-Narko Logo">
+                <div class="logo-text">
+                    <h1>ANTI-NARKO</h1>
+                    <p>Yoshlar Front Ofisi</p>
+                </div>
+            </a>
+            
+            <button class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">Asosiy</a></li>
+                <li><a href="#about">Maqsad</a></li>
+                <li><a href="#news">Yangiliklar</a></li>
+                <li><a href="#gallery">Galereya</a></li>
+                <li><a href="#team">Jamoa</a></li>
+                <li><a href="#plan">Reja</a></li>
+                <li><a href="#contact">Bog'lanish</a></li>
+                <li><a href="/login" class="btn-login">Kirish</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-slideshow">
+            <img src="{{ url_for('static', filename='images/slider/slide1.jpeg') }}" alt="Slide 1">
+            <img src="{{ url_for('static', filename='images/slider/slide2.jpeg') }}" alt="Slide 2">
+            <img src="{{ url_for('static', filename='images/slider/slide3.jpeg') }}" alt="Slide 3">
+            <img src="{{ url_for('static', filename='images/slider/slide4.jpeg') }}" alt="Slide 4">
+        </div>
+        
+        <div class="container">
+            <h1>Giyohvandlikka Qarshi<br>Yoshlar Harakati</h1>
+            <p>Bizning maqsadimiz — yoshlarda giyohvandlikka qarshi mustahkam immunitetni shakllantirish va sog'lom kelajakni birgalikda qurish.</p>
+            <div class="hero-btns">
+                <a href="#about" class="btn btn-primary">Loyiha Haqida</a>
+                <a href="#contact" class="btn btn-outline">Bizga Qo'shiling</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics -->
+    <div class="stats-container">
+        <div class="container">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <h3>19,000+</h3>
+                    <p>A'zo Yoshlar</p>
+                </div>
+                <div class="stat-item">
+                    <h3>200+</h3>
+                    <p>Har Viloyatda</p>
+                </div>
+                <div class="stat-item">
+                    <h3>14-30</h3>
+                    <p>Yosh Chegarasi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section class="section" id="about">
+        <div class="container">
+            <div class="section-header">
+                <h2>Bizning Maqsadimiz</h2>
+                <p>Sog'lom turmush tarzi va huquqiy savodxonlik</p>
+            </div>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon"><i class="fas fa-bullseye"></i></div>
+                    <h3>Aniq Maqsad</h3>
+                    <p>Yoshlar o'rtasida giyohvandlikning zarari to'g'risida bilim va xabardorlikni oshirish.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon"><i class="fas fa-users"></i></div>
+                    <h3>Keng Qamrov</h3>
+                    <p>Har bir tumanda front-ofislarni tashkil etish va 10 nafar ko'ngilli liderlar jamoasini tuzish.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3>Kuchli Himoya</h3>
+                    <p>Virtual va real hayotda giyohvandlik targ'ibotiga qarshi kurashish.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- News Section -->
+    <section class="news-section" id="news">
+        <div class="container">
+            <div class="section-header">
+                <h2>So'nggi Yangiliklar</h2>
+                <p>Front-ofis faoliyatidagi eng muhim voqealar</p>
+            </div>
+            <div class="news-grid">
+                <article class="news-card">
+                    <div class="news-image">
+                        <img src="{{ url_for('static', filename='images/news/news1.jpeg') }}" alt="Yangilik 1">
+                    </div>
+                    <div class="news-content">
+                        <div class="news-date">30-Yanvar, 2026</div>
+                        <h3 class="news-title">Giyohvandlikka qarshi Yoshlar forumi tashkil etildi</h3>
+                        <p class="news-excerpt">Forumda 500 dan ortiq yoshlar ishtirok etib, giyohvandlikka qarshi birlashdilar. Forum Yoshlar ishlari agentligi, Narkotiklar va o'qotar qurollarni nazorat qilish agentligi, Toshkent shahri hamda Shayxontohur tumani hokimliklari tashabbusi bilan, shuningdek, Yoshlar front ofisi ishtirokida bo'lib o'tdi..</p>
+                        <a href="https://t.me/yoshlaragentligi/15467" class="read-more">Batafsil <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </article>
+                <article class="news-card">
+                    <div class="news-image">
+                        <img src="{{ url_for('static', filename='images/news/news2.jpeg') }}" alt="Yangilik 2">
+                    </div>
+                    <div class="news-content">
+                        <div class="news-date">10 Mart, 2026</div>
+                        <h3 class="news-title">Bo'stonliq tumanidan gapiramiz</h3>
+                        <p class="news-excerpt">Bo'stonliq tumanidagi "Yoshlar oromgohi"da "Antinarko yoshlar front-ofislari" hududiy koordinatorlari uchun 5 kunlik o'quv-seminar o'z ishini boshladi. O'quv mashg'ulotlari yoshlar orasida giyohvandlikka qarshi kurashni kuchaytirish, volontyorlar faoliyatini tizimli yo'lga qo'yish hamda hududiy front-ofislar salohiyatini oshirishga qaratilgan.</p>
+                        <a href="https://t.me/YoshlarFrontOfisi/228" class="read-more">Batafsil <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </article>
+                <article class="news-card">
+                    <div class="news-image">
+                        <img src="{{ url_for('static', filename='images/news/news3.jpeg') }}" alt="Yangilik 3">
+                    </div>
+                    <div class="news-content">
+                        <div class="news-date">10-14-Fevral, 2026</div>
+                        <h3 class="news-title">Alisher Sa'dullayev ishtirokchilar bilan ochiq muloqot o'tkazdi.</h3>
+                        <p class="news-excerpt">Oromgoh yakunida Agentlik direktori Alisher Sa'dullayev ishtirokchilar bilan ochiq muloqot o'tkazdi. Suhbat davomida bu jiddiy xavfning oldini olishda kattadan kichik — barchamiz birdek harakat qilishimiz shartligi ta'kidlanib, yoshlar bilan o'zaro fikr va takliflar muhokama qilindi.</p>
+                        <a href="https://t.me/YoshlarFrontOfisi/281" class="read-more">Batafsil <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery - YANGI VERSIYA -->
+    <section class="horizontal-gallery" id="gallery">
+        <div class="container">
+            <div class="section-header">
+                <h2>Bizning Faoliyatdan Lavhalar</h2>
+                <p>Tadbirlar, uchrashuvlar va jarayonlar</p>
+            </div>
+        </div>
+        <div class="gallery-wrapper" id="galleryWrapper">
+            <div class="gallery-track" id="galleryTrack">
+                <!-- Rasmlar 3 marta takrorlanadi (cheksiz scroll uchun) -->
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery1.jpeg') }}" alt="Galereya 1">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery2.jpeg') }}" alt="Galereya 2">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery3.jpeg') }}" alt="Galereya 3">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery4.jpeg') }}" alt="Galereya 4">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery5.jpeg') }}" alt="Galereya 5">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery6.jpeg') }}" alt="Galereya 6">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery7.jpeg') }}" alt="Galereya 7">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery8.jpeg') }}" alt="Galereya 8">
+                </div>
+                
+                <!-- Takrorlash 2 -->
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery1.jpeg') }}" alt="Galereya 1">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery2.jpeg') }}" alt="Galereya 2">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery3.jpeg') }}" alt="Galereya 3">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery4.jpeg') }}" alt="Galereya 4">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery5.jpeg') }}" alt="Galereya 5">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery6.jpeg') }}" alt="Galereya 6">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery7.jpeg') }}" alt="Galereya 7">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery8.jpeg') }}" alt="Galereya 8">
+                </div>
+                
+                <!-- Takrorlash 3 -->
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery1.jpeg') }}" alt="Galereya 1">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery2.jpeg') }}" alt="Galereya 2">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery3.jpeg') }}" alt="Galereya 3">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery4.jpeg') }}" alt="Galereya 4">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery5.jpeg') }}" alt="Galereya 5">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery6.jpeg') }}" alt="Galereya 6">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery7.jpeg') }}" alt="Galereya 7">
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/gallery/gallery8.jpeg') }}" alt="Galereya 8">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="section" id="team">
+        <div class="container">
+            <div class="section-header">
+                <h2>Vazifalar Taqsimoti</h2>
+                <p>Jamoamizdagi har bir a'zoning o'rni</p>
+            </div>
+            <div class="cards-grid">
+                <div class="role-card">
+                    <div class="card-icon"><i class="fas fa-crown"></i></div>
+                    <h3>Sardor</h3>
+                    <p>Guruh a'zolari o'rtasida vazifalarni taqsimlaydi, nazorat qiladi va oylik hisobotlar tayyorlaydi.</p>
+                </div>
+                <div class="role-card">
+                    <div class="card-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                    <h3>Mentor</h3>
+                    <p>Har bir tumandan tayinlangan yosh vakillarga yo'l-yo'riq ko'rsatadi.</p>
+                </div>
+                <div class="role-card">
+                    <div class="card-icon"><i class="fas fa-hashtag"></i></div>
+                    <h3>SMM Mas'ul</h3>
+                    <p>Ijtimoiy tarmoqlarda front-ofis faoliyatini yoritib boradi.</p>
+                </div>
+                <div class="role-card">
+                    <div class="card-icon"><i class="fas fa-user-secret"></i></div>
+                    <h3>Propaganda</h3>
+                    <p>Real va virtual olamda narko-targ'ibotni aniqlab, bartaraf etadi.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Year Plan -->
+    <section class="year-plan" id="plan">
+        <div class="container">
+            <div class="section-header">
+                <h2>2026-yil Faoliyat Rejasi</h2>
+                <p>Yil davomidagi barcha rejalashtirilgan tadbirlar</p>
+            </div>
+            
+            <div class="plan-grid" id="planGrid">
+                <div class="plan-card">
+                    <div class="plan-month">Q1</div>
+                    <div class="plan-icon"><i class="fas fa-calendar-alt"></i></div>
+                    <div class="plan-content">
+                        <h3>Yanvar - Mart</h3>
+                        <p>Tuzilmalarni shakllantirish, sardorlarni tayinlash va o'quv-seminarlar tashkil etish.</p>
+                        <span class="plan-badge">1-chorak</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">Q2</div>
+                    <div class="plan-icon"><i class="fas fa-bullhorn"></i></div>
+                    <div class="plan-content">
+                        <h3>Aprel - Iyun</h3>
+                        <p>Media kampaniya, viktorinalar, aksiyalar va "Sog'lom yoshlik" sport musobaqalari.</p>
+                        <span class="plan-badge">2-chorak</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">Q3</div>
+                    <div class="plan-icon"><i class="fas fa-campground"></i></div>
+                    <div class="plan-content">
+                        <h3>Iyul - Sentabr</h3>
+                        <p>Fleshmoblar, oromgoh tadbirlari va "Kinofilmlar karvoni" namoyishlari.</p>
+                        <span class="plan-badge">3-chorak</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">Q4</div>
+                    <div class="plan-icon"><i class="fas fa-award"></i></div>
+                    <div class="plan-content">
+                        <h3>Oktabr - Dekabr</h3>
+                        <p>Respublika forumi, "Jasorat maktabi" taqdirlash marosimi va yakuniy hisobotlar.</p>
+                        <span class="plan-badge">4-chorak</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="view-more-btn">
+                <a href="#" class="btn-view-more" id="viewMorePlan">
+                    <span>Batafsil</span>
+                    <i class="fas fa-arrow-down"></i>
+                </a>
+            </div>
+
+            <div class="plan-grid" id="extraPlan" style="display: none; margin-top: 2rem;">
+                <div class="plan-card">
+                    <div class="plan-month">01</div>
+                    <div class="plan-icon"><i class="fas fa-flag"></i></div>
+                    <div class="plan-content">
+                        <h3>Yanvar</h3>
+                        <p>Tuzilmalarni shakllantirish va sardorlarni tayinlash. Har bir tumanda front-ofislar tashkil etish.</p>
+                        <span class="plan-badge">Tashkiliy ishlar</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">02</div>
+                    <div class="plan-icon"><i class="fas fa-graduation-cap"></i></div>
+                    <div class="plan-content">
+                        <h3>Fevral</h3>
+                        <p>Giyohvandlikka qarshi o'quv-seminarlar tashkil etish. Mutaxassislar ishtirokida treninglar.</p>
+                        <span class="plan-badge">Ta'lim</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">03</div>
+                    <div class="plan-icon"><i class="fas fa-bullhorn"></i></div>
+                    <div class="plan-content">
+                        <h3>Mart</h3>
+                        <p>OAV va ijtimoiy tarmoqlarda keng ko'lamli media targ'ibot kampaniyasi.</p>
+                        <span class="plan-badge">Media</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">04</div>
+                    <div class="plan-icon"><i class="fas fa-question-circle"></i></div>
+                    <div class="plan-content">
+                        <h3>Aprel</h3>
+                        <p>Viktorinalar va "Giyohvandlikka qarshi bilim" tanlovlari. Maktab va kollejlarda uchrashuvlar.</p>
+                        <span class="plan-badge">Tanlovlar</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">05</div>
+                    <div class="plan-icon"><i class="fas fa-running"></i></div>
+                    <div class="plan-content">
+                        <h3>May</h3>
+                        <p>"Sog'lom yoshlik" sport musobaqalari. Futbol, voleybol va yengil atletika bo'yicha turnirlar.</p>
+                        <span class="plan-badge">Sport</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">06</div>
+                    <div class="plan-icon"><i class="fas fa-campground"></i></div>
+                    <div class="plan-content">
+                        <h3>Iyun</h3>
+                        <p>Yoshlar oromgohlarida sog'lom turmush tarzi aksiyalari. Fleshmoblar va ochiq darslar.</p>
+                        <span class="plan-badge">Oromgoh</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">07</div>
+                    <div class="plan-icon"><i class="fas fa-film"></i></div>
+                    <div class="plan-content">
+                        <h3>Iyul</h3>
+                        <p>"Kinofilmlar karvoni" - giyohvandlikka qarshi filmlar namoyishi va muhokamalar.</p>
+                        <span class="plan-badge">Madaniyat</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">08</div>
+                    <div class="plan-icon"><i class="fas fa-paint-brush"></i></div>
+                    <div class="plan-content">
+                        <h3>Avgust</h3>
+                        <p>Devor gazetalari tanlovi, plakatlar va ijtimoiy reklama loyihalari.</p>
+                        <span class="plan-badge">Ijod</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">09</div>
+                    <div class="plan-icon"><i class="fas fa-book-open"></i></div>
+                    <div class="plan-content">
+                        <h3>Sentyabr</h3>
+                        <p>Bilimlar kuni doirasida maktablarda ochiq darslar. Yangi ko'ngillilarni jalb qilish.</p>
+                        <span class="plan-badge">Ta'lim</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">10</div>
+                    <div class="plan-icon"><i class="fas fa-hand-holding-heart"></i></div>
+                    <div class="plan-content">
+                        <h3>Oktyabr</h3>
+                        <p>Xayriya aksiyalari va ijtimoiy loyihalar. Nogironlar va kam ta'minlangan oilalarga yordam.</p>
+                        <span class="plan-badge">Xayriya</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">11</div>
+                    <div class="plan-icon"><i class="fas fa-users"></i></div>
+                    <div class="plan-content">
+                        <h3>Noyabr</h3>
+                        <p>Respublika yoshlar forumi. Barcha hududlardan kelgan faollar ishtirokida konferensiya.</p>
+                        <span class="plan-badge">Forum</span>
+                    </div>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-month">12</div>
+                    <div class="plan-icon"><i class="fas fa-award"></i></div>
+                    <div class="plan-content">
+                        <h3>Dekabr</h3>
+                        <p>"Jasorat maktabi" taqdirlash marosimi. Yil davomidagi eng faol ko'ngillilarni mukofotlash.</p>
+                        <span class="plan-badge">Taqdirlash</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section contact-section" id="contact">
+        <div class="container">
+            <div class="section-header">
+                <h2>Biz Bilan Bog'lanish</h2>
+                <p>Savollar yoki takliflar bormi? Bizga yozing!</p>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-item">
+                    <i class="fab fa-telegram"></i>
+                    <h3>Telegram</h3>
+                    <a href="https://t.me/YoshlarFrontOfisi" target="_blank">@YoshlarFrontOfisi</a>
+                </div>
+                <div class="contact-item">
+                    <i class="fab fa-instagram"></i>
+                    <h3>Instagram</h3>
+                    <a href="#" target="_blank">@antinarko_uz</a>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <h3>Email</h3>
+                    <a href="mailto:info@antinarko.uz">info@antinarko.uz</a>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h3>Manzil</h3>
+                    <p>Toshkent, Alisher Navoiy ko'chasi, 11A</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2026 Yoshlar Front-Ofislari. Barcha huquqlar himoyalangan.</p>
+                <p class="license-text">Licensed under Compressive Compound License 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ============ DARK MODE ============
+    const toggleBtn = document.getElementById('themeToggle');
+    const icon = toggleBtn?.querySelector('i');
+    const body = document.body;
+
+    if (localStorage.getItem('theme') === 'dark') {
+        body.classList.add('dark-mode');
+        icon?.classList.replace('fa-moon', 'fa-sun');
+    }
+
+    toggleBtn?.addEventListener('click', () => {
+        body.classList.toggle('dark-mode');
+
+        if (body.classList.contains('dark-mode')) {
+            localStorage.setItem('theme', 'dark');
+            icon?.classList.replace('fa-moon', 'fa-sun');
+        } else {
+            localStorage.setItem('theme', 'light');
+            icon?.classList.replace('fa-sun', 'fa-moon');
+        }
+    });
+
+    // ============ HAMBURGER MENU ============
+    const hamburger = document.getElementById('hamburger');
+    const navLinks = document.getElementById('navLinks');
+
+    if (hamburger && navLinks) {
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        });
+
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                hamburger.classList.remove('active');
+            });
+        });
+    }
+
+    // ============ SMOOTH SCROLL ============
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            const targetId = this.getAttribute('href');
+            if (targetId.length <= 1) return;
+
+            const target = document.querySelector(targetId);
+            if (target) {
+                e.preventDefault();
+                navLinks?.classList.remove('active');
+                hamburger?.classList.remove('active');
+
+                window.scrollTo({
+                    top: target.offsetTop - 70,
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+
+    // ============ YEAR PLAN TOGGLE ============
+    const viewMoreBtn = document.getElementById('viewMorePlan');
+    const extraPlan = document.getElementById('extraPlan');
+
+    if (viewMoreBtn && extraPlan) {
+        viewMoreBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            const span = this.querySelector('span');
+            const icon = this.querySelector('i');
+
+            if (extraPlan.style.display === "none" || !extraPlan.style.display) {
+                extraPlan.style.display = "grid";
+                span.textContent = "Yopish";
+                icon?.classList.replace("fa-arrow-down", "fa-arrow-up");
+            } else {
+                extraPlan.style.display = "none";
+                span.textContent = "Batafsil";
+                icon?.classList.replace("fa-arrow-up", "fa-arrow-down");
+            }
+        });
+    }
+
+    // ============ HEADER SHRINK ON SCROLL ============
+    const header = document.querySelector('header');
+
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            header?.classList.add('scrolled');
+        } else {
+            header?.classList.remove('scrolled');
+        }
+    });
+
+    // ============ GALEREYA DRAG & INFINITE SCROLL ============
+    const galleryWrapper = document.getElementById('galleryWrapper');
+    const galleryTrack = document.getElementById('galleryTrack');
+    
+    if (!galleryWrapper || !galleryTrack) return;
+    
+    let isDragging = false;
+    let startX = 0;
+    let currentTranslate = 0;
+    let prevTranslate = 0;
+    let animationID = 0;
+    let currentIndex = 0;
+    
+    const items = galleryTrack.querySelectorAll('.gallery-item');
+    const itemWidth = 360 + 32; // 360px width + 2rem gap (32px)
+    const totalItems = 8; // Asl rasmlar soni
+    
+    // Boshlang'ich pozitsiya - o'rtadagi to'plamdan boshlaymiz
+    currentIndex = totalItems;
+    setPositionByIndex();
+    
+    // Mouse events
+    galleryWrapper.addEventListener('mousedown', dragStart);
+    galleryWrapper.addEventListener('mousemove', dragMove);
+    galleryWrapper.addEventListener('mouseup', dragEnd);
+    galleryWrapper.addEventListener('mouseleave', dragEnd);
+    
+    // Touch events
+    galleryWrapper.addEventListener('touchstart', dragStart, { passive: true });
+    galleryWrapper.addEventListener('touchmove', dragMove, { passive: false });
+    galleryWrapper.addEventListener('touchend', dragEnd);
+    
+    function dragStart(e) {
+        isDragging = true;
+        startX = getPositionX(e);
+        galleryWrapper.style.cursor = 'grabbing';
+        animationID = requestAnimationFrame(animation);
+    }
+    
+    function dragMove(e) {
+        if (!isDragging) return;
+        e.preventDefault();
+        
+        const currentPosition = getPositionX(e);
+        const diff = currentPosition - startX;
+        currentTranslate = prevTranslate + diff;
+    }
+    
+    function dragEnd() {
+        isDragging = false;
+        galleryWrapper.style.cursor = 'grab';
+        cancelAnimationFrame(animationID);
+        
+        const movedBy = currentTranslate - prevTranslate;
+        
+        // Agar ko'p surilgan bo'lsa, keyingi/oldingi rasmga o'tish
+        if (movedBy < -100) {
+            currentIndex += 1;
+        } else if (movedBy > 100) {
+            currentIndex -= 1;
+        }
+        
+        setPositionByIndex();
+        checkInfiniteScroll();
+    }
+    
+    function getPositionX(e) {
+        return e.type.includes('mouse') ? e.pageX : e.touches[0].clientX;
+    }
+    
+    function animation() {
+        setSliderPosition();
+        if (isDragging) requestAnimationFrame(animation);
+    }
+    
+    function setSliderPosition() {
+        galleryTrack.style.transform = `translateX(${currentTranslate}px)`;
+    }
+    
+    function setPositionByIndex() {
+        currentTranslate = currentIndex * -itemWidth;
+        prevTranslate = currentTranslate;
+        setSliderPosition();
+    }
+    
+    // Cheksiz scroll logikasi
+    function checkInfiniteScroll() {
+        // Agar oxirgi to'plamga yetib kelgan bo'lsa, birinchi to'plamga o'tkazish
+        if (currentIndex >= totalItems * 2) {
+            currentIndex = totalItems;
+            currentTranslate = currentIndex * -itemWidth;
+            prevTranslate = currentTranslate;
+            galleryTrack.style.transition = 'none';
+            setSliderPosition();
+            setTimeout(() => {
+                galleryTrack.style.transition = 'transform 0.3s ease-out';
+            }, 50);
+        }
+        // Agar birinchi to'plamdan oldinroq ketgan bo'lsa, ikkinchi to'plamga o'tkazish
+        else if (currentIndex < totalItems) {
+            currentIndex = totalItems * 2 - 1;
+            currentTranslate = currentIndex * -itemWidth;
+            prevTranslate = currentTranslate;
+            galleryTrack.style.transition = 'none';
+            setSliderPosition();
+            setTimeout(() => {
+                galleryTrack.style.transition = 'transform 0.3s ease-out';
+            }, 50);
+        }
+    }
+    
+    // Auto-play (ixtiyoriy)
+    let autoplayInterval;
+    
+    function startAutoplay() {
+        autoplayInterval = setInterval(() => {
+            if (!isDragging) {
+                currentIndex += 1;
+                setPositionByIndex();
+                checkInfiniteScroll();
+            }
+        }, 3000); // Har 3 sekundda
+    }
+    
+    function stopAutoplay() {
+        clearInterval(autoplayInterval);
+    }
+    
+    // Hover vaqtida to'xtatish
+    galleryWrapper.addEventListener('mouseenter', stopAutoplay);
+    galleryWrapper.addEventListener('mouseleave', startAutoplay);
+    
+    // Autoplay ni boshlash
+    startAutoplay();
+});
+</script>
+</body>
+</html>

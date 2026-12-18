@@ -1,0 +1,115 @@
+// Foydalanuvchini tahrirlash
+    async function editUser(userId) {
+        try {
+            const response = await fetch(`/api/admin/edit_user/${userId}`);
+            const result = await response.json();
+            
+            if (result.success) {
+                const user = result.user;
+                
+                const editHtml = `
+                    <div style="padding: 20px; min-width: 500px;">
+                        <h3 style="color: var(--primary-color); margin-bottom: 20px;">
+                            <i class="fas fa-edit"></i> Foydalanuvchini tahrirlash
+                        </h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: 500;">To'liq ism</label>
+                                <input type="text" id="edit-full_name" value="${user.full_name}" 
+                                    style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: 500;">Hudud (01-14)</label>
+                                <input type="text" id="edit-district" value="${user.district}" 
+                                    style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: 500;">Yosh</label>
+                                <input type="number" id="edit-age" value="${user.age}" 
+                                    style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: 500;">Telefon</label>
+                                <input type="text" id="edit-phone" value="${user.phone || ''}" 
+                                    style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;"
+                                    placeholder="+998901234567">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: 500;">Rol</label>
+                                <select id="edit-role" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                    <option value="user" ${user.role === 'user' ? 'selected' : ''}>Foydalanuvchi</option>
+                                    <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option>
+                                    <option value="debugger" ${user.role === 'debugger' ? 'selected' : ''}>Super Admin</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: 500;">Reyting (0-20)</label>
+                                <input type="number" id="edit-rating" value="${user.rating}" min="0" max="20"
+                                    style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                            <button onclick="saveUserEdit('${userId}')" 
+                                    style="padding: 10px 20px; background: #10b981; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 500;">
+                                <i class="fas fa-save"></i> Saqlash
+                            </button>
+                            <button onclick="closeModal()" 
+                                    style="padding: 10px 20px; background: #6b7280; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 500;">
+                                <i class="fas fa-times"></i> Bekor qilish
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                showModal(editHtml);
+                
+            } else {
+                alert('❌ ' + result.error);
+            }
+        } catch (error) {
+            console.error('Xatolik:', error);
+            alert('❌ Server bilan aloqa xatosi');
+        }
+    }
+
+    // Foydalanuvchi tahririni saqlash
+    async function saveUserEdit(userId) {
+        const updateData = {
+            full_name: document.getElementById('edit-full_name').value,
+            district: document.getElementById('edit-district').value,
+            age: parseInt(document.getElementById('edit-age').value),
+            phone: document.getElementById('edit-phone').value,  // YANGI
+            role: document.getElementById('edit-role').value,
+            rating: parseInt(document.getElementById('edit-rating').value)
+        };
+        
+        console.log("Yangilash ma'lumotlari:", updateData);
+        
+        try {
+            const response = await fetch(`/api/admin/edit_user/${userId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(updateData)
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert('✅ ' + result.message);
+                closeModal();
+                // Sahifani yangilash
+                location.reload();
+            } else {
+                alert('❌ ' + result.error);
+            }
+        } catch (error) {
+            console.error('Xatolik:', error);
+            alert('❌ Server bilan aloqa xatosi');
+        }
+    }

@@ -1,0 +1,188 @@
+/* ==================================================================
+   «Yoshlar Front Ofisi» taqdimoti — sahna, o'tishlar va animatsiyalar
+   Sahna 1600 × 900 o'lchamda chiziladi va ekranga moslab kichraytiriladi.
+   ================================================================== */
+
+.pz-root {
+  --pz-navy: #071233;
+  --pz-navy-2: #0f2463;
+  --pz-blue: #2f86eb;
+  --pz-sky: #7cc0ff;
+  --pz-green: #22b35b;
+  --pz-gold: #d9b56a;
+  --pz-red: #ef4444;
+  --pz-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pz-stage {
+  position: relative;
+  flex: none;
+  width: 1600px;
+  height: 900px;
+  transform-origin: center center;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  background: #fff;
+}
+.pz-fs .pz-stage { border-radius: 0; box-shadow: none; }
+
+/* ------------------------------------------------------------ slaydlar */
+.pz-slide {
+  position: absolute;
+  inset: 0;
+  contain: layout paint;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.035);
+  transition: opacity 0.75s var(--pz-ease), transform 1.1s var(--pz-ease), visibility 0s linear 0.75s;
+  overflow: hidden;
+}
+.pz-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+  z-index: 2;
+}
+.pz-slide.is-leaving {
+  z-index: 1;
+  visibility: visible;
+  transform: scale(0.97);
+}
+.pz-back .pz-slide { transform: scale(0.965); }
+.pz-back .pz-slide.is-active { transform: none; }
+.pz-back .pz-slide.is-leaving { transform: scale(1.03); }
+
+/* -------------------------------------------- element animatsiyalari */
+.pz-in { opacity: 0; }
+.is-leaving .pz-in { opacity: 1; }
+.is-active .pz-in {
+  animation-duration: 0.95s;
+  animation-timing-function: var(--pz-ease);
+  animation-fill-mode: both;
+  animation-delay: var(--d, 0ms);
+}
+.is-active .pz-up { animation-name: pz-up; }
+.is-active .pz-down { animation-name: pz-down; }
+.is-active .pz-left { animation-name: pz-left; }
+.is-active .pz-right { animation-name: pz-right; }
+.is-active .pz-zoom { animation-name: pz-zoom; }
+.is-active .pz-pop { animation-name: pz-pop; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+.is-active .pz-blur { animation-name: pz-blur; }
+.is-active .pz-fade { animation-name: pz-fade; }
+.is-active .pz-tilt { animation-name: pz-tilt; animation-duration: 1.3s; }
+.is-active .pz-line { animation-name: pz-line; transform-origin: left center; animation-duration: 1.2s; }
+.is-active .pz-vline { animation-name: pz-vline; transform-origin: center top; animation-duration: 1.4s; }
+
+@keyframes pz-up { from { opacity: 0; transform: translateY(46px); } to { opacity: 1; transform: none; } }
+@keyframes pz-down { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: none; } }
+@keyframes pz-left { from { opacity: 0; transform: translateX(-70px); } to { opacity: 1; transform: none; } }
+@keyframes pz-right { from { opacity: 0; transform: translateX(70px); } to { opacity: 1; transform: none; } }
+@keyframes pz-zoom { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: none; } }
+@keyframes pz-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes pz-blur { from { opacity: 0; filter: blur(18px); transform: scale(1.06); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes pz-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pz-tilt {
+  from { opacity: 0; transform: perspective(1400px) rotateY(-28deg) rotateX(8deg) translateX(80px) scale(0.9); }
+  to { opacity: 1; transform: perspective(1400px) rotateY(-9deg) rotateX(3deg); }
+}
+@keyframes pz-line { from { opacity: 1; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes pz-vline { from { opacity: 1; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
+
+/* Doimiy harakatlar (faqat faol slaydda) */
+.is-active .pz-float { animation: pz-float 6s ease-in-out infinite; }
+.is-active .pz-float-slow { animation: pz-float 9s ease-in-out infinite; }
+.is-active .pz-spin { animation: pz-spin 60s linear infinite; }
+.is-active .pz-kb { animation: pz-kb 16s ease-out both; }
+.is-active .pz-kb-rev { animation: pz-kb-rev 16s ease-out both; }
+.is-active .pz-pulse { animation: pz-pulse 2.4s ease-out infinite; animation-delay: var(--p, 0s); }
+.is-active .pz-shine::after { animation: pz-shine 3.2s ease-in-out 1.6s infinite; }
+
+@keyframes pz-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes pz-spin { to { transform: rotate(360deg); } }
+@keyframes pz-kb { from { transform: scale(1.18) translate(2%, 1%); } to { transform: scale(1) translate(0, 0); } }
+@keyframes pz-kb-rev { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.14) translate(-2%, -1%); } }
+@keyframes pz-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+  70% { box-shadow: 0 0 0 26px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+@keyframes pz-shine { 0% { transform: translateX(-160%) skewX(-18deg); } 60%, 100% { transform: translateX(360%) skewX(-18deg); } }
+
+.pz-shine { position: relative; overflow: hidden; }
+.pz-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  pointer-events: none;
+}
+
+/* Fonlar */
+.pz-dark {
+  color: #fff;
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(47, 134, 235, 0.35), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(34, 179, 91, 0.22), transparent 60%),
+    linear-gradient(160deg, var(--pz-navy) 0%, var(--pz-navy-2) 100%);
+}
+.pz-light {
+  color: #0b1a3f;
+  background:
+    radial-gradient(900px 600px at 100% 0%, rgba(47, 134, 235, 0.1), transparent 60%),
+    radial-gradient(700px 500px at 0% 100%, rgba(34, 179, 91, 0.08), transparent 60%),
+    #f7f9fd;
+}
+.pz-grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.pz-grid-bg-light {
+  background-image:
+    linear-gradient(rgba(10, 26, 74, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 26, 74, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+/* backdrop-filter ishlatilmaydi: fon bir xil gradient, xira effekt ko'rinmaydi,
+   lekin Safari'da juda ko'p xotira oladi */
+.pz-glass {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Boshqaruv paneli tugmalari */
+.pz-btn {
+  display: inline-flex;
+  height: 40px;
+  min-width: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 0 12px;
+  color: rgba(255, 255, 255, 0.85);
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.pz-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.pz-btn:active { transform: scale(0.94); }
+.pz-btn:disabled { opacity: 0.35; pointer-events: none; }
+.pz-btn[aria-pressed="true"] { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+/* Ochilish animatsiyasi */
+.pz-open { animation: pz-open 0.55s var(--pz-ease) both; }
+@keyframes pz-open { from { opacity: 0; } to { opacity: 1; } }
+.pz-open .pz-stage-wrap { animation: pz-stage-in 0.8s var(--pz-ease) both; }
+@keyframes pz-stage-in { from { opacity: 0; transform: translateY(30px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-slide { transition: opacity 0.2s linear, visibility 0s linear 0.2s; transform: none !important; }
+  .pz-in { opacity: 1 !important; animation: none !important; }
+  .is-active .pz-float, .is-active .pz-float-slow, .is-active .pz-spin, .is-active .pz-kb,
+  .is-active .pz-kb-rev, .is-active .pz-pulse, .pz-shine::after { animation: none !important; }
+}

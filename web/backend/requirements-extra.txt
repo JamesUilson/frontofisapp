@@ -1,0 +1,4 @@
+# Qo'shimcha (majburiy emas): rasm bilan ishlash, murakkab tahlil
+# O'rnatish:  ./.venv/bin/pip install -r requirements-extra.txt
+pandas>=2.2.0
+Pillow>=10.4.0

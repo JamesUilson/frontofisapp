@@ -1,0 +1,22 @@
+# Muhit va sirlar
+.env
+backend/.env
+frontend/.env
+
+# Ma'lumotlar
+data/
+*.db
+*.db-journal
+*.sqlite3
+backups/
+
+# Bog'liqliklar va yig'ilgan fayllar
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+
+# Tizim
+.DS_Store
+*.log

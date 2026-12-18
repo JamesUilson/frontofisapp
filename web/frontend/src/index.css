@@ -1,0 +1,243 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Dizayn tokenlari — davlat sayti uslubi (parliament.gov.uz)
+   ============================================================ */
+@layer base {
+  :root {
+    --brand: 0 67 135;            /* #004387 */
+    --brand-dark: 0 42 85;
+    --brand-light: 10 90 168;
+    --gold: 200 164 92;
+    --surface: 255 255 255;
+    --surface-muted: 244 247 251;
+    --text: 22 34 47;
+    --text-muted: 91 107 127;
+    --border: 226 232 240;
+    --font-scale: 1;
+  }
+
+  /* Yuqori kontrast rejimi (ko'zi ojizlar uchun) */
+  html[data-theme="contrast"] {
+    --brand: 0 0 0;
+    --brand-dark: 0 0 0;
+    --brand-light: 0 0 0;
+    --gold: 255 214 0;
+    --surface: 0 0 0;
+    --surface-muted: 0 0 0;
+    --text: 255 214 0;
+    --text-muted: 255 214 0;
+    --border: 255 214 0;
+  }
+
+  html[data-theme="contrast"] img,
+  html[data-theme="contrast"] video {
+    filter: grayscale(100%) contrast(120%);
+  }
+
+  html[data-theme="sepia"] {
+    --surface: 250 244 231;
+    --surface-muted: 244 236 217;
+    --text: 61 47 30;
+    --text-muted: 106 88 62;
+    --border: 224 210 184;
+  }
+
+  html {
+    font-size: calc(16px * var(--font-scale));
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-[rgb(var(--surface-muted))] text-[rgb(var(--text))] font-sans antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-[rgb(var(--brand-light))] ring-offset-2 ring-offset-[rgb(var(--surface))];
+  }
+
+  ::selection {
+    @apply bg-brand-600 text-white;
+  }
+}
+
+@layer components {
+  .surface {
+    @apply bg-[rgb(var(--surface))] border border-[rgb(var(--border))];
+  }
+
+  .link-underline {
+    @apply relative after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-current after:transition-all hover:after:w-full;
+  }
+
+  .section-title {
+    @apply font-display text-2xl font-bold text-[rgb(var(--text))] sm:text-3xl;
+  }
+
+  .prose-content {
+    @apply text-[1.0625rem] leading-relaxed text-[rgb(var(--text))];
+  }
+  .prose-content p { @apply mb-4; }
+  .prose-content h2 { @apply mb-3 mt-8 text-2xl font-bold; }
+  .prose-content h3 { @apply mb-2 mt-6 text-xl font-semibold; }
+  .prose-content ul { @apply mb-4 list-disc space-y-1 pl-6; }
+  .prose-content ol { @apply mb-4 list-decimal space-y-1 pl-6; }
+  .prose-content a { @apply text-brand-600 underline underline-offset-2; }
+  .prose-content img { @apply my-4 rounded-lg; }
+  .prose-content blockquote {
+    @apply my-4 border-l-4 border-gold-500 bg-[rgb(var(--surface-muted))] py-2 pl-4 italic;
+  }
+}
+
+/* Skeleton animatsiyasi */
+@layer utilities {
+  /* Kabinet/admin asosiy bloki: gorizontal toshib chiqishni kesadi, lekin
+     scroll-konteyner yaratmaydi — ichidagi `sticky` panellar ishlaydi.
+     Eski brauzerlar `clip`ni bilmasa — `hidden`ga qaytadi. */
+  .main-clip {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      rgb(var(--surface-muted)) 25%,
+      rgba(var(--border), 0.6) 37%,
+      rgb(var(--surface-muted)) 63%
+    );
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 100% 50%; }
+    100% { background-position: 0 50%; }
+  }
+
+  .text-balance { text-wrap: balance; }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+/* ------------------------------------------------------------- chop etish */
+@media print {
+  /* Sayt sarlavhasi va futeri chop etilmaydi — hujjatning o'z
+     sarlavha/footer qismlari esa qoladi */
+  .site-chrome,
+  .no-print,
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  /* Rasmiy hujjat — A4, ranglar o'zgarmaydi */
+  .doc-sheet {
+    box-shadow: none !important;
+    margin: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .doc-sheet footer,
+  .doc-sheet header {
+    display: block !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   Telegram WebApp ichida ochilganda
+   ============================================================ */
+body.in-telegram {
+  /* Telegram o'z sarlavhasini ko'rsatadi — saytdagi yuqori panel ortiqcha */
+  padding-top: 0;
+}
+
+body.in-telegram .tg-hidden {
+  display: none !important;
+}
+
+/* Telefonning pastki «uy» chizig'i ostida qolmasin */
+body.in-telegram main,
+body.in-telegram .cabinet-content {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+}
+
+/* Telegram ichida havolalar va tugmalar barmoq uchun qulayroq */
+body.in-telegram button,
+body.in-telegram a[role="button"] {
+  min-height: 44px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  «Eng faol koordinator» sertifikati — kabinetdagi animatsiya        */
+/* ------------------------------------------------------------------ */
+@keyframes award-pop {
+  0% { opacity: 0; transform: perspective(1200px) rotateX(18deg) scale(0.6) translateY(40px); }
+  60% { opacity: 1; transform: perspective(1200px) rotateX(-4deg) scale(1.03) translateY(-6px); }
+  100% { opacity: 1; transform: perspective(1200px) rotateX(0) scale(1) translateY(0); }
+}
+@keyframes award-title {
+  0% { opacity: 0; transform: translateY(-16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes award-shine {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(220%) skewX(-20deg); }
+}
+@keyframes award-confetti {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0.9; }
+}
+.award-pop { animation: award-pop 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
+.award-title { animation: award-title 0.6s ease-out 0.15s both; }
+.award-shine {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  width: 40%;
+  animation: award-shine 1.6s ease-in-out 0.9s 2;
+}
+.award-confetti { animation-name: award-confetti; animation-timing-function: linear; animation-iteration-count: 2; animation-fill-mode: both; }
+/* «Oy faoli» toji — avatar burchagida yengil tebranadi va yaltiraydi */
+@keyframes crown-float {
+  0%, 100% { transform: translateY(0) rotate(14deg); }
+  50% { transform: translateY(-2px) rotate(8deg); }
+}
+@keyframes crown-glow {
+  0%, 100% { filter: drop-shadow(0 1px 1px rgba(120, 72, 10, 0.45)) drop-shadow(0 0 0 rgba(250, 204, 21, 0)); }
+  50% { filter: drop-shadow(0 1px 1px rgba(120, 72, 10, 0.45)) drop-shadow(0 0 6px rgba(250, 204, 21, 0.85)); }
+}
+.crown-float { animation: crown-float 3s ease-in-out infinite, crown-glow 3s ease-in-out infinite; }
+/* Bosh sahifadagi «Taqdimot» tugmasi atrofidagi to'lqin */
+@keyframes pz-ring { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(1.9); opacity: 0; } }
+.pz-launch-ring { animation: pz-ring 2.2s ease-out infinite; }
+.pz-launch-ring.delay { animation-delay: 1.1s; }
+@media (prefers-reduced-motion: reduce) {
+  .pz-launch-ring { animation: none !important; }
+  .crown-float { animation: none !important; }
+  .award-pop, .award-title, .award-shine, .award-confetti { animation: none !important; }
+  .award-confetti { display: none; }
+}
